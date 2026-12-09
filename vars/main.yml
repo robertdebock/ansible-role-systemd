@@ -11,8 +11,12 @@ _systemd_requirements:
     - systemd-resolved
   Suse:
     - dbus-1
+  # EL 10 ships systemd-resolved as a separate package.
+  RedHat-10:
+    - dbus
+    - systemd-resolved
 
-systemd_requirements: "{{ _systemd_requirements[ansible_facts['distribution'] ~ '-' ~ ansible_facts['distribution_release']] | default(_systemd_requirements[ansible_facts['os_family']] | default(_systemd_requirements['default'])) }}"
+systemd_requirements: "{{ _systemd_requirements[ansible_facts['distribution'] ~ '-' ~ ansible_facts['distribution_release']] | default(_systemd_requirements[ansible_facts['os_family'] ~ '-' ~ ansible_facts['distribution_major_version']] | default(_systemd_requirements[ansible_facts['os_family']] | default(_systemd_requirements['default']))) }}"
 
 _systemd_path:
   default: /usr/lib/systemd/system
